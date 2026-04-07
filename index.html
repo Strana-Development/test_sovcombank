@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Тест: Совкомбанк - Изменения в ипотеке</title>
+    <style>
+        :root {
+            --primary-gradient: linear-gradient(90deg, #6B21A8 0%, #C026D3 50%, #E11D48 100%);
+            --primary-purple: #6B21A8;
+            --primary-pink: #DB2777;
+            --primary-red: #E11D48;
+            --bg-body: #F8FAFC;
+            --bg-card: #FFFFFF;
+            --text-main: #1E293B;
+            --text-muted: #64748B;
+            --border-color: #E2E8F0;
+            --success-color: #10B981;
+            --success-bg: #D1FAE5;
+            --error-color: #EF4444;
+            --error-bg: #FEE2E2;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; }
+        
+        body { background: var(--bg-body); color: var(--text-main); line-height: 1.6; padding: 20px; min-height: 100vh; }
+        
+        .container { max-width: 800px; margin: 0 auto; background: var(--bg-card); border-radius: 24px; box-shadow: 0 20px 50px rgba(107, 33, 168, 0.15); overflow: hidden; border: 1px solid var(--border-color); }
+
+        .header { background: var(--primary-gradient); color: white; padding: 40px 30px; text-align: center; position: relative; }
+        
+        .logo-area {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 800px;
+            margin: 0 auto 20px;
+            padding: 0 10px;
+        }
+
+        .brand-name {
+            font-weight: 800;
+            font-size: 14px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            opacity: 0.9;
+            background: rgba(255,255,255,0.2);
+            padding: 5px 12px;
+            border-radius: 20px;
+        }
+
+        .header h1 { font-size: 28px; font-weight: 700; margin-bottom: 8px; }
+        .header p { opacity: 0.9; font-size: 16px; font-weight: 300; }
+
+        .quiz-container { padding: 30px; position: relative; }
+
+        .question-card { background: var(--bg-card); border-radius: 16px; padding: 24px; margin-bottom: 25px; border: 1px solid var(--border-color); border-left: 6px solid var(--primary-purple); transition: all 0.3s; }
+        .question-card:hover { box-shadow: 0 10px 25px rgba(0,0,0,0.05); transform: translateY(-2px); }
+
+        .question-number { display: inline-flex; align-items: center; justify-content: center; background: var(--primary-purple); color: white; width: 32px; height: 32px; border-radius: 50%; font-weight: 700; font-size: 15px; margin-right: 12px; flex-shrink: 0; }
+        .question-text { font-weight: 600; font-size: 18px; margin: 12px 0 20px; display: flex; align-items: flex-start; line-height: 1.4; color: var(--text-main); }
+        .options { display: flex; flex-direction: column; gap: 12px; }
+        
+        .option { display: flex; align-items: center; padding: 15px 18px; background: #F8FAFC; border: 2px solid var(--border-color); border-radius: 12px; cursor: pointer; transition: all 0.2s; font-size: 15px; position: relative; }
+        .option:hover { border-color: var(--primary-pink); background: #FFF1F5; }
+        .option input { margin-right: 14px; width: 18px; height: 18px; accent-color: var(--primary-purple); flex-shrink: 0; }
+        .option input:disabled { cursor: default; }
+
+        .option.correct { background-color: var(--success-bg) !important; border-color: var(--success-color) !important; color: #065F46; }
+        .option.correct::after { content: '✓'; position: absolute; right: 16px; color: var(--success-color); font-weight: 800; font-size: 20px; }
+        .option.incorrect { background-color: var(--error-bg) !important; border-color: var(--error-color) !important; color: #991B1B; }
+        .option.incorrect::after { content: '✕'; position: absolute; right: 16px; color: var(--error-color); font-weight: 800; font-size: 20px; }
+
+        .btn { background: var(--primary-gradient); color: white; border: none; padding: 18px 32px; font-size: 17px; font-weight: 600; border-radius: 14px; cursor: pointer; width: 100%; margin-top: 20px; transition: all 0.3s; display: flex; align-items: center; justify-content: center; gap: 10px; box-shadow: 0 8px 20px rgba(107, 33, 168, 0.3); }
+        .btn:hover { transform: translateY(-3px); box-shadow: 0 12px 25px rgba(107, 33, 168, 0.4); filter: brightness(1.05); }
+        
+        #review-timer { display: none; position: fixed; top: 20px; right: 20px; background: white; border: 2px solid var(--primary-purple); border-radius: 16px; padding: 15px 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.15); z-index: 1000; text-align: center; min-width: 220px; }
+        #review-timer .timer-text { font-weight: 700; font-size: 15px; margin-bottom: 8px; color: var(--text-main); }
+        #review-timer .countdown-num { color: white; background: var(--primary-red); padding: 4px 12px; border-radius: 8px; font-weight: 800; font-size: 18px; display: inline-block; }
+        #review-timer button { background: var(--text-main); color: white; border: none; padding: 8px 16px; border-radius: 8px; cursor: pointer; font-size: 13px; font-weight: 600; width: 100%; margin-top: 8px; }
+        #review-timer button:hover { background: #000; }
+
+        .results { display: none; text-align: center; padding: 50px 30px; }
+        .results.show { display: block; animation: fadeIn 0.5s; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        
+        .score-circle { width: 180px; height: 180px; border-radius: 50%; background: var(--primary-gradient); color: white; display: flex; flex-direction: column; align-items: center; justify-content: center; margin: 0 auto 25px; box-shadow: 0 10px 30px rgba(107, 33, 168, 0.3); }
+        .score-number { font-size: 56px; font-weight: 800; line-height: 1; }
+        .score-text { font-size: 14px; opacity: 0.9; margin-top: 4px; }
+        
+        .result-message { font-size: 28px; font-weight: 700; margin: 10px 0 8px; color: var(--primary-purple); }
+        .result-subtext { color: var(--text-muted); margin-bottom: 30px; font-size: 16px; }
+
+        .progress-bar { height: 6px; background: #E2E8F0; border-radius: 3px; margin: 10px 0 25px; overflow: hidden; }
+        .progress-fill { height: 100%; background: var(--primary-gradient); border-radius: 3px; width: 0%; transition: width 0.3s ease; }
+        .skip-warning { color: var(--error-color); font-size: 13px; font-weight: 600; margin-top: 10px; display: none; padding-left: 4px; }
+
+        .footer-note { text-align: center; padding: 20px; color: var(--text-muted); font-size: 12px; border-top: 1px solid var(--border-color); background: #F8FAFC; }
+
+        @media (max-width: 600px) {
+            .header h1 { font-size: 24px; }
+            .quiz-container { padding: 20px; }
+            .question-text { font-size: 16px; }
+            #review-timer { top: 10px; right: 10px; left: 10px; min-width: auto; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="logo-area">
+                <div class="brand-name">СТРАНА</div>
+                <div class="brand-name">СОВКОМБАНК</div>
+            </div>
+            <h1>Изменения в ипотеке</h1>
+            <p>Тест по новым условиям Семейной ипотеки</p>
+        </div>
+        
+        <div class="quiz-container" id="quiz">
+            <div class="progress-bar"><div class="progress-fill" id="progress"></div></div>
+            
+            <!-- Вопрос 1 -->
+            <div class="question-card" data-q="1">
+                <div class="question-text"><span class="question-number">1</span>Какой тип регистрации ребенка требуется для участия в программе?</div>
+                <div class="options">
+                    <label class="option"><input type="radio" name="q1" value="a"> A) Временная регистрация</label>
+                    <label class="option"><input type="radio" name="q1" value="b"> B) Постоянная регистрация с одним из родителей</label>
+                    <label class="option"><input type="radio" name="q1" value="c"> C) Регистрация не требуется</label>
+                    <label class="option"><input type="radio" name="q1" value="d"> D) Регистрация только с обоими родителями</label>
+                </div><div class="skip-warning">⚠️ Выберите ответ</div>
+            </div>
+            
+            <!-- Вопрос 2 -->
+            <div class="question-card" data-q="2">
+                <div class="question-text"><span class="question-number">2</span>В каком случае супруг(а) НЕ участвует в сделке?</div>
+                <div class="options">
+                    <label class="option"><input type="radio" name="q2" value="a"> A) Если у него плохая кредитная история</label>
+                    <label class="option"><input type="radio" name="q2" value="b"> B) Если супруг не имеет гражданства РФ</label>
+                    <label class="option"><input type="radio" name="q2" value="c"> C) Если супруг не работает</label>
+                    <label class="option"><input type="radio" name="q2" value="d"> D) Супруг всегда участвует</label>
+                </div><div class="skip-warning">⚠️ Выберите ответ</div>
+            </div>
+            
+            <!-- Вопрос 3 -->
+            <div class="question-card" data-q="3">
+                <div class="question-text"><span class="question-number">3</span>Какой минимальный размер доли выделяется «Донору» в недвижимости?</div>
+                <div class="options">
+                    <label class="option"><input type="radio" name="q3" value="a"> A) 10 кв. м</label>
+                    <label class="option"><input type="radio" name="q3" value="b"> B) 6 кв. м</label>
+                    <label class="option"><input type="radio" name="q3" value="c"> C) 12 кв. м</label>
+                    <label class="option"><input type="radio" name="q3" value="d"> D) Доля не выделяется</label>
+                </div><div class="skip-warning">⚠️ Выберите ответ</div>
+            </div>
+            
+            <!-- Вопрос 4 -->
+            <div class="question-card" data-q="4">
+                <div class="question-text"><span class="question-number">4</span>Можно ли использовать МСК как первоначальный взнос при участии «Донора»?</div>
+                <div class="options">
+                    <label class="option"><input type="radio" name="q4" value="a"> A) Да, без ограничений</label>
+                    <label class="option"><input type="radio" name="q4" value="b"> B) Только если «Донор» — родственник</label>
+                    <label class="option"><input type="radio" name="q4" value="c"> C) Нельзя использовать МСК</label>
+                    <label class="option"><input type="radio" name="q4" value="d"> D) Только частично</label>
+                </div><div class="skip-warning">⚠️ Выберите ответ</div>
+            </div>
+            
+            <!-- Вопрос 5 -->
+            <div class="question-card" data-q="5">
+                <div class="question-text"><span class="question-number">5</span>Разведенные родители: 1 ребенок с мамой, 2-й с папой. Сколько ипотек можно оформить?</div>
+                <div class="options">
+                    <label class="option"><input type="radio" name="q5" value="a"> A) Одну на обоих</label>
+                    <label class="option"><input type="radio" name="q5" value="b"> B) Две (по одной на каждого родителя)</label>
+                    <label class="option"><input type="radio" name="q5" value="c"> C) Ни одной</label>
+                    <label class="option"><input type="radio" name="q5" value="d"> D) Только одну на выбор</label>
+                </div><div class="skip-warning">⚠️ Выберите ответ</div>
+            </div>
+            
+            <!-- Вопрос 6 -->
+            <div class="question-card" data-q="6">
+                <div class="question-text"><span class="question-number">6</span>Какой документ НЕ подходит для подтверждения регистрации ребенка?</div>
+                <div class="options">
+                    <label class="option"><input type="radio" name="q6" value="a"> A) Адресная справка (форма 8)</label>
+                    <label class="option"><input type="radio" name="q6" value="b"> B) Выписка из домовой книги</label>
+                    <label class="option"><input type="radio" name="q6" value="c"> C) Справка 2-НДФЛ</label>
+                    <label class="option"><input type="radio" name="q6" value="d"> D) Паспорт ребенка (если 14+)</label>
+                </div><div class="skip-warning">⚠️ Выберите ответ</div>
+            </div>
+            
+            <!-- Вопрос 7 -->
+            <div class="question-card" data-q="7">
+                <div class="question-text"><span class="question-number">7</span>Может ли супруг быть созаемщиком с плохой кредитной историей?</div>
+                <div class="options">
+                    <label class="option"><input type="radio" name="q7" value="a"> A) Нет, никогда</label>
+                    <label class="option"><input type="radio" name="q7" value="b"> B) Да, если нет просрочек, ФССП и банкротства</label>
+                    <label class="option"><input type="radio" name="q7" value="c"> C) Только если доход высокий</label>
+                    <label class="option"><input type="radio" name="q7" value="d"> D) Только с разрешением банка</label>
+                </div><div class="skip-warning">⚠️ Выберите ответ</div>
+            </div>
+            
+            <!-- Вопрос 8 -->
+            <div class="question-card" data-q="8">
+                <div class="question-text"><span class="question-number">8</span>Что происходит с субсидированием на короткий срок с 01.04.2026?</div>
+                <div class="options">
+                    <label class="option"><input type="radio" name="q8" value="a"> A) Увеличивается</label>
+                    <label class="option"><input type="radio" name="q8" value="b"> B) Отменяется</label>
+                    <label class="option"><input type="radio" name="q8" value="c"> C) Ничего не меняется</label>
+                    <label class="option"><input type="radio" name="q8" value="d"> D) Становится бессрочным</label>
+                </div><div class="skip-warning">⚠️ Выберите ответ</div>
+            </div>
+            
+            <button class="btn" id="submitBtn">✨ Проверить ответы</button>
+        </div>
+        
+        <div id="review-timer">
+            <div class="timer-text">⏳ Изучите ответы: <span class="countdown-num" id="countdown-val">7</span> сек</div>
+            <button id="skip-timer-btn">Показать результаты →</button>
+        </div>
+
+        <div class="results" id="results">
+            <div class="score-circle"><span class="score-number" id="scoreValue">0/8</span><span class="score-text">правильных</span></div>
+            <div class="result-message" id="resultMessage">Отлично!</div>
+            <div class="result-subtext" id="resultSubtext">Вы отлично знаете изменения!</div>
+            <button class="btn" id="restartBtn" style="background: var(--text-main);">🔄 Пройти ещё раз</button>
+        </div>
+        
+        <div class="footer-note">© 2026 СТРАНА ДЕВЕЛОПМЕНТ | Информация для внутреннего обучения</div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const correctAnswers = { q1: 'b', q2: 'b', q3: 'b', q4: 'c', q5: 'b', q6: 'c', q7: 'b', q8: 'b' };
+            let currentScore = 0, timerInterval = null, answersChecked = false;
+            const submitBtn = document.getElementById('submitBtn'), quiz = document.getElementById('quiz'), results = document.getElementById('results'), reviewTimer = document.getElementById('review-timer'), countdownVal = document.getElementById('countdown-val');
+            
+            document.querySelectorAll('.option input').forEach(inp => {
+                inp.addEventListener('change', () => {
+                    const answered = document.querySelectorAll('.option input:checked').length;
+                    document.getElementById('progress').style.width = `${(answered / 8) * 100}%`;
+                    const card = inp.closest('.question-card');
+                    card.querySelectorAll('.option').forEach(opt => opt.classList.remove('correct', 'incorrect'));
+                });
+            });
+
+            submitBtn.addEventListener('click', () => {
+                if (answersChecked) return;
+                currentScore = 0;
+                let allAnswered = true;
+
+                for (let i = 1; i <= 8; i++) {
+                    const qName = `q${i}`, selected = document.querySelector(`input[name="${qName}"]:checked`), card = document.querySelector(`.question-card[data-q="${i}"]`), warn = card.querySelector('.skip-warning');
+                    if (!selected) { allAnswered = false; warn.style.display = 'block'; continue; }
+                    warn.style.display = 'none';
+                    document.querySelectorAll(`input[name="${qName}"]`).forEach(inp => {
+                        const label = inp.closest('.option');
+                        if (inp.value === correctAnswers[qName]) label.classList.add('correct');
+                        else if (inp.checked) label.classList.add('incorrect');
+                    });
+                    if (selected.value === correctAnswers[qName]) currentScore++;
+                }
+
+                if (!allAnswered) { alert('⚠️ Пожалуйста, ответьте на все вопросы перед проверкой.'); return; }
+                document.querySelectorAll('.option input').forEach(inp => inp.disabled = true);
+                submitBtn.style.display = 'none';
+                answersChecked = true;
+                startReviewTimer();
+            });
+
+            function startReviewTimer() {
+                let timeLeft = 7;
+                countdownVal.textContent = timeLeft;
+                reviewTimer.style.display = 'block';
+                if (timerInterval) clearInterval(timerInterval);
+                timerInterval = setInterval(() => {
+                    timeLeft--;
+                    countdownVal.textContent = timeLeft;
+                    if (timeLeft <= 0) { clearInterval(timerInterval); reviewTimer.style.display = 'none'; showResults(); }
+                }, 1000);
+            }
+
+            document.getElementById('skip-timer-btn').addEventListener('click', () => { clearInterval(timerInterval); reviewTimer.style.display = 'none'; showResults(); });
+
+            function showResults() {
+                document.getElementById('scoreValue').textContent = `${currentScore}/8`;
+                const messages = { 8: { title: "🎉 Идеально!", text: "Вы эксперт по ипотеке!" }, 7: { title: "🌟 Отлично!", text: "Почти безупречно!" }, 6: { title: "👍 Хорошо!", text: "Твердые знания." }, 5: { title: "📚 Неплохо!", text: "Есть над чем поработать." }, 4: { title: "💪 Старайтесь!", text: "Изучите изменения ещё раз." }, 3: { title: "🔄 Не беда!", text: "Каждый начинает с нуля." }, 2: { title: "📖 Учитесь!", text: "Рекомендуем изучить презентацию." }, 1: { title: "🚀 Вперёд!", text: "Внимание на детали." }, 0: { title: "💡 Начало пути!", text: "Попробуйте ещё раз!" } };
+                const msg = messages[currentScore] || messages[4];
+                document.getElementById('resultMessage').textContent = msg.title;
+                document.getElementById('resultSubtext').textContent = msg.text;
+                quiz.style.display = 'none';
+                results.classList.add('show');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+
+            document.getElementById('restartBtn').addEventListener('click', () => {
+                document.querySelectorAll('.option input').forEach(inp => { inp.checked = false; inp.disabled = false; });
+                document.querySelectorAll('.option').forEach(el => el.classList.remove('correct', 'incorrect'));
+                document.querySelectorAll('.skip-warning').forEach(el => el.style.display = 'none');
+                quiz.style.display = 'block';
+                results.classList.remove('show');
+                submitBtn.style.display = 'flex';
+                document.getElementById('progress').style.width = '0%';
+                clearInterval(timerInterval);
+                reviewTimer.style.display = 'none';
+                answersChecked = false;
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            });
+        });
+    </script>
+</body>
+</html>
